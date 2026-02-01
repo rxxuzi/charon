@@ -1,0 +1,139 @@
+@import com.rxxuzi.charon.model.FileInfo
+@import com.rxxuzi.charon.chat.Room
+@import com.rxxuzi.charon.web.ViewHelpers._
+
+@(files: List[FileInfo], totalFiles: Long, myRooms: List[Room])
+
+@views.html.main("Files | Charon") {
+
+  <div class="app-layout">
+    <!-- Left Sidebar -->
+    <aside class="left-sidebar" id="left-sidebar">
+      <div class="left-sidebar-header">
+        <a href="/pub" class="logo">
+          <div class="logo-dot"></div>
+          CHARON
+        </a>
+      </div>
+
+      <div class="left-sidebar-rooms" id="my-rooms">
+        <div class="sidebar-section-title">My Rooms</div>
+        <div id="room-list">
+          @if(myRooms.isEmpty) {
+            <div class="sidebar-empty">No rooms yet</div>
+          } else {
+            @for(r <- myRooms) {
+              <a href="/r/@r.id" class="sidebar-room-item">
+                <div class="sidebar-room-avatar">@if(r.isPublic){#}else{🔒}</div>
+                <div class="sidebar-room-info">
+                  <div class="sidebar-room-name">@r.name.getOrElse("Unnamed Room")</div>
+                  <div class="sidebar-room-preview">@timeRemaining(r.expiresAt)</div>
+                </div>
+              </a>
+            }
+          }
+        </div>
+      </div>
+
+      <div class="left-sidebar-actions">
+        <a href="/new" class="btn btn-primary">+ New Room</a>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <header class="header">
+        <div class="header-inner">
+          <button class="menu-toggle" id="menu-toggle">☰</button>
+          <div style="flex: 1;">
+            <span class="font-semibold">Files</span>
+            <span class="text-muted text-xs ml-2">@totalFiles files</span>
+          </div>
+          <nav class="nav">
+            <a href="/pub">Rooms</a>
+            <a href="/files" class="active">Files</a>
+            <a href="/settings">Settings</a>
+          </nav>
+        </div>
+      </header>
+
+      <div style="flex: 1; overflow-y: auto; padding: 1.5rem;">
+        <div style="max-width: 800px; margin: 0 auto;">
+          <form class="upload-form" method="POST" action="/files/upload" enctype="multipart/form-data">
+            <div class="upload-area" id="upload-area">
+              <input type="file" name="file" id="file-input" required>
+              <div class="upload-text">
+                <span class="upload-icon">+</span>
+                <span>Click to select file or drag & drop</span>
+                <span class="upload-limit">Max 300MB</span>
+              </div>
+            </div>
+            <div class="upload-footer">
+              <span class="selected-file" id="selected-file"></span>
+              <button type="submit" class="btn btn-primary">Upload</button>
+            </div>
+          </form>
+
+          <div class="section-header mt-4">
+            <div class="section-bar"></div>
+            <h1 class="section-title">Files</h1>
+          </div>
+
+          @if(files.isEmpty) {
+            <div class="empty">No files yet. Upload one!</div>
+          } else {
+            @for(file <- files) {
+              <article class="file-item">
+                <div class="file-inner">
+                  <div class="file-icon">@fileIcon(file.name)</div>
+                  <div class="file-info">
+                    <a href="/f/@file.id" class="file-name">@file.name</a>
+                    <div class="file-meta">
+                      <span>@formatSize(file.size)</span>
+                      <span class="sep">·</span>
+                      <span>@file.chunkCount chunks</span>
+                      <span class="sep">·</span>
+                      <span>@timeAgo(file.uploadedAt)</span>
+                    </div>
+                  </div>
+                  <div class="file-actions">
+                    <a href="/f/@file.id/download" class="btn btn-ghost">Download</a>
+                  </div>
+                </div>
+              </article>
+            }
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      Charon.initFileUpload();
+    });
+  </script>
+}
+
+@formatSize(bytes: Long) = @{
+  if (bytes < 1024) s"$bytes B"
+  else if (bytes < 1024 * 1024) s"${bytes / 1024} KB"
+  else if (bytes < 1024 * 1024 * 1024) s"${bytes / 1024 / 1024} MB"
+  else s"${bytes / 1024 / 1024 / 1024} GB"
+}
+
+@fileIcon(name: String) = @{
+  val ext = name.split('.').lastOption.getOrElse("").toLowerCase
+  ext match {
+    case "pdf" => "PDF"
+    case "zip" | "tar" | "gz" | "7z" | "rar" => "ZIP"
+    case "jpg" | "jpeg" | "png" | "gif" | "webp" => "IMG"
+    case "mp3" | "wav" | "flac" | "ogg" => "AUD"
+    case "mp4" | "mkv" | "avi" | "mov" => "VID"
+    case "txt" | "md" => "TXT"
+    case "js" | "ts" | "py" | "rs" | "go" | "java" | "scala" => "COD"
+    case _ => "FIL"
+  }
+}

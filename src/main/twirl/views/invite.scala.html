@@ -1,0 +1,65 @@
+@import com.rxxuzi.charon.chat.Room
+@import com.rxxuzi.charon.web.ViewHelpers._
+
+@(room: Room, inviteUrl: String)
+
+@views.html.main("Invite | Charon") {
+
+  <header class="header">
+    <div class="header-inner">
+      <a href="/" class="logo">
+        <div class="logo-dot"></div>
+        CHARON
+      </a>
+      <nav class="nav">
+        <a href="/pub">Rooms</a>
+        <a href="/files">Files</a>
+        <a href="/settings">Settings</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <main>
+      <div class="section-header">
+        <div class="section-bar"></div>
+        <h1 class="section-title">Invite to @room.name.getOrElse("Room")</h1>
+      </div>
+
+      <div class="card" style="max-width: 600px;">
+        <p class="text-muted mb-4">
+          Share this link to invite others to this private room.
+        </p>
+
+        <div style="background: var(--surface-2); padding: 1rem; margin-bottom: 1rem;">
+          <code id="invite-url" class="text-sm" style="word-break: break-all;">@inviteUrl</code>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem;">
+          <button class="btn btn-primary" onclick="copyLink()">Copy Link</button>
+          <a href="/r/@room.id" class="btn btn-ghost">Back to Room</a>
+        </div>
+
+        <p class="text-muted text-xs mt-4">
+          This room expires in @timeRemaining(room.expiresAt).
+        </p>
+      </div>
+    </main>
+
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <h3>Private Rooms</h3>
+        <p>Only people with the invite link can join this room. The link contains a unique token.</p>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    function copyLink() {
+      var url = document.getElementById('invite-url').textContent;
+      navigator.clipboard.writeText(url).then(function() {
+        alert('Link copied!');
+      });
+    }
+  </script>
+}

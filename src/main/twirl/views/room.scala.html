@@ -1,0 +1,94 @@
+@import com.rxxuzi.charon.chat.{Room, Message}
+@import com.rxxuzi.charon.web.ViewHelpers._
+
+@(room: Room, messages: List[Message], myIdentity: String, myRooms: List[Room])
+
+@views.html.main(s"${room.name.getOrElse("Room")} | Charon") {
+
+  <div class="app-layout">
+    <!-- Left Sidebar -->
+    <aside class="left-sidebar" id="left-sidebar">
+      <div class="left-sidebar-header">
+        <a href="/pub" class="logo">
+          <div class="logo-dot"></div>
+          CHARON
+        </a>
+      </div>
+
+      <div class="left-sidebar-rooms" id="my-rooms">
+        <div class="sidebar-section-title">My Rooms</div>
+        <div id="room-list">
+          @if(myRooms.isEmpty) {
+            <div class="sidebar-empty">No rooms yet</div>
+          } else {
+            @for(r <- myRooms) {
+              <a href="/r/@r.id" class="sidebar-room-item @if(r.id == room.id){active}">
+                <div class="sidebar-room-avatar">@if(r.isPublic){#}else{🔒}</div>
+                <div class="sidebar-room-info">
+                  <div class="sidebar-room-name">@r.name.getOrElse("Unnamed Room")</div>
+                  <div class="sidebar-room-preview">@timeRemaining(r.expiresAt)</div>
+                </div>
+              </a>
+            }
+          }
+        </div>
+      </div>
+
+      <div class="left-sidebar-actions">
+        <a href="/new" class="btn btn-primary">+ New Room</a>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <header class="header">
+        <div class="header-inner">
+          <button class="menu-toggle" id="menu-toggle">☰</button>
+          <div style="flex: 1; text-align: center;">
+            <span class="font-semibold">@if(!room.isPublic){🔒 }@room.name.getOrElse("Unnamed Room")</span>
+            <span class="text-muted text-xs ml-2">expires @timeRemaining(room.expiresAt)</span>
+            <span id="user-count" class="text-muted text-xs ml-2"></span>
+          </div>
+          <nav class="nav">
+            <span class="text-xs text-muted" style="margin-right: 0.5rem;">
+              You: <span class="font-mono text-accent">@myIdentity.take(8)</span>
+            </span>
+            @if(!room.isPublic) {
+              <a href="/r/@room.id/invite" class="btn btn-ghost text-xs">Invite</a>
+            }
+          </nav>
+        </div>
+      </header>
+
+      <div class="chat-container">
+        <div class="chat-messages" id="messages">
+          @for(msg <- messages) {
+            <div class="message">
+              <div class="message-avatar">@shortToken(msg.senderToken).take(2).toUpperCase</div>
+              <div class="message-content">
+                <div class="message-header">
+                  <span class="message-sender">@shortToken(msg.senderToken)</span>
+                  <span class="message-time">@timeAgo(msg.timestamp)</span>
+                </div>
+                <div class="message-text">@Html(escapeHtml(msg.content).replace("\n", "<br>"))</div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="chat-input-area">
+          <input type="text" id="message-input" class="form-input" placeholder="Type a message..." autocomplete="off">
+          <button id="send-btn" class="btn btn-primary">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      Charon.initChat('@room.id', '@myIdentity');
+    });
+  </script>
+}

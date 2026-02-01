@@ -1,0 +1,48 @@
+@import com.rxxuzi.charon.chat.Room
+@import com.rxxuzi.charon.web.ViewHelpers._
+
+@(room: Room)
+
+@views.html.main("Join Room | Charon") {
+
+  <header class="header">
+    <div class="header-inner">
+      <a href="/" class="logo">
+        <div class="logo-dot"></div>
+        CHARON
+      </a>
+      <nav class="nav">
+        <a href="/pub">Rooms</a>
+        <a href="/files">Files</a>
+        <a href="/settings">Settings</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <main style="display: flex; align-items: center; justify-content: center; min-height: 60vh;">
+      <div class="card" style="max-width: 400px; text-align: center;">
+        <div class="room-icon" style="width: 4rem; height: 4rem; font-size: 1.5rem; margin: 0 auto 1.5rem;">#</div>
+        <h2 style="margin-bottom: 0.5rem;">@room.name.getOrElse("Private Room")</h2>
+        <p class="text-muted mb-4">
+          You've been invited to join this room.
+        </p>
+
+        <div style="text-align: left; background: var(--surface-2); padding: 1rem; margin-bottom: 1.5rem;">
+          <div class="stat-row" style="border: none; padding: 0.25rem 0;">
+            <span class="stat-label">Created</span>
+            <span class="stat-value">@timeAgo(room.createdAt)</span>
+          </div>
+          <div class="stat-row" style="padding: 0.25rem 0;">
+            <span class="stat-label">Expires</span>
+            <span class="stat-value">@timeRemaining(room.expiresAt)</span>
+          </div>
+        </div>
+
+        <a href="/r/@room.id" class="btn btn-primary" style="display: block;">
+          Join Room
+        </a>
+      </div>
+    </main>
+  </div>
+}

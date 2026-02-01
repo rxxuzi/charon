@@ -1,0 +1,167 @@
+@import com.rxxuzi.charon.chat.Room
+@import com.rxxuzi.charon.web.ViewHelpers._
+
+@(
+  globalIdentity: String,
+  i2pStatus: Option[String],
+  roomCount: Int,
+  fileCount: Int,
+  dataDir: String,
+  myRooms: List[Room]
+)
+
+@views.html.main("Info | Charon") {
+
+  <div class="app-layout">
+    <!-- Left Sidebar -->
+    <aside class="left-sidebar" id="left-sidebar">
+      <div class="left-sidebar-header">
+        <a href="/pub" class="logo">
+          <div class="logo-dot"></div>
+          CHARON
+        </a>
+      </div>
+
+      <div class="left-sidebar-rooms" id="my-rooms">
+        <div class="sidebar-section-title">My Rooms</div>
+        <div id="room-list">
+          @if(myRooms.isEmpty) {
+            <div class="sidebar-empty">No rooms yet</div>
+          } else {
+            @for(r <- myRooms) {
+              <a href="/r/@r.id" class="sidebar-room-item">
+                <div class="sidebar-room-avatar">@if(r.isPublic){#}else{🔒}</div>
+                <div class="sidebar-room-info">
+                  <div class="sidebar-room-name">@r.name.getOrElse("Unnamed Room")</div>
+                  <div class="sidebar-room-preview">@timeRemaining(r.expiresAt)</div>
+                </div>
+              </a>
+            }
+          }
+        </div>
+      </div>
+
+      <div class="left-sidebar-actions">
+        <a href="/new" class="btn btn-primary">+ New Room</a>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <header class="header">
+        <div class="header-inner">
+          <button class="menu-toggle" id="menu-toggle">☰</button>
+          <div style="flex: 1;">
+            <span class="font-semibold">System Info</span>
+          </div>
+          <nav class="nav">
+            <a href="/pub">Rooms</a>
+            <a href="/files">Files</a>
+            <a href="/settings">Settings</a>
+          </nav>
+        </div>
+      </header>
+
+      <div style="flex: 1; overflow-y: auto; padding: 1.5rem;">
+        <div style="max-width: 600px; margin: 0 auto;">
+          <div class="section-header">
+            <div class="section-bar"></div>
+            <h1 class="section-title">System Info</h1>
+          </div>
+
+          <div class="card">
+            <h3 class="mb-4">Your Identity</h3>
+            <div style="background: var(--surface-2); padding: 1rem; margin-bottom: 1rem;">
+              <div class="text-xs text-muted" style="margin-bottom: 0.5rem;">
+                GLOBAL IDENTITY
+              </div>
+              <code class="text-accent" style="font-size: 1rem;">@globalIdentity</code>
+            </div>
+            <p class="text-muted text-sm">
+              This is your base identity derived from your master key.
+              In each room, you get a unique room-specific identity.
+            </p>
+            <div style="background: var(--surface-2); padding: 1rem; margin-top: 1rem;">
+              <div class="text-xs text-muted" style="margin-bottom: 0.5rem;">
+                HOW IT WORKS
+              </div>
+              <code class="text-sm" style="word-break: break-all;">
+                SHA256(masterKey + roomId) → roomIdentity
+              </code>
+            </div>
+            <ul class="text-muted text-sm" style="padding-left: 1.5rem; margin-top: 1rem;">
+              <li>Same room = Same identity (prevents impersonation)</li>
+              <li>Different rooms = Different identity (protects privacy)</li>
+              <li>Master key stored at ~/.charon/identity.key</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3 class="mb-4">I2P Status</h3>
+            @i2pStatus match {
+              case Some(dest) => {
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                  <div style="width: 8px; height: 8px; background: #22c55e;"></div>
+                  <span style="color: #22c55e;">Connected to I2P</span>
+                </div>
+                <div style="background: var(--surface-2); padding: 1rem; margin-top: 1rem;">
+                  <div class="text-xs text-muted" style="margin-bottom: 0.5rem;">
+                    DESTINATION (truncated)
+                  </div>
+                  <code class="text-xs" style="word-break: break-all;">@dest</code>
+                </div>
+              }
+              case None => {
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                  <div style="width: 8px; height: 8px; background: var(--text-muted);"></div>
+                  <span class="text-muted">Local mode (I2P not connected)</span>
+                </div>
+                <p class="text-muted text-sm mt-4">
+                  Running without I2P. All communication is local only.
+                </p>
+              }
+            }
+          </div>
+
+          <div class="card">
+            <h3 class="mb-4">Statistics</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div style="background: var(--surface-2); padding: 1rem; text-align: center;">
+                <div style="font-size: 2rem; font-weight: 600;" class="text-accent">@roomCount</div>
+                <div class="text-xs text-muted">Active Rooms</div>
+              </div>
+              <div style="background: var(--surface-2); padding: 1rem; text-align: center;">
+                <div style="font-size: 2rem; font-weight: 600;" class="text-accent">@fileCount</div>
+                <div class="text-xs text-muted">Files</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="mb-4">Storage</h3>
+            <div style="background: var(--surface-2); padding: 1rem;">
+              <div class="text-xs text-muted" style="margin-bottom: 0.5rem;">
+                DATA DIRECTORY
+              </div>
+              <code class="text-sm">@dataDir</code>
+            </div>
+            <ul class="text-muted text-sm" style="padding-left: 1.5rem; margin-top: 1rem;">
+              <li>charon.db - Room and file metadata</li>
+              <li>identity.key - Your master key</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3 class="mb-4">Deniability</h3>
+            <p class="text-muted text-sm">
+              Messages are not signed. You can always deny authorship.
+              There is no cryptographic proof that you sent any message.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}

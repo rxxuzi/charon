@@ -1,0 +1,106 @@
+@import com.rxxuzi.charon.model.FileInfo
+@import com.rxxuzi.charon.web.ViewHelpers._
+
+@(file: FileInfo)
+
+@views.html.main(s"${file.name} | Charon") {
+
+  <header class="header">
+    <div class="header-inner">
+      <a href="/" class="logo">
+        <div class="logo-dot"></div>
+        CHARON
+      </a>
+      <nav class="nav">
+        <a href="/pub">Rooms</a>
+        <a href="/files">Files</a>
+        <a href="/settings">Settings</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <main>
+      <div class="back-link">
+        <a href="/files">&larr; Back to files</a>
+      </div>
+
+      <div class="file-detail">
+        <div class="file-header">
+          <div class="file-icon-large">@fileIcon(file.name)</div>
+          <div class="file-title">
+            <h1>@file.name</h1>
+            <div class="file-uploaded">
+              Uploaded @timeAgo(file.uploadedAt)
+              @file.uploaderHash.map { hash =>
+                by <a href="/@@@hash.take(8)" class="author-link">@hash.take(8)</a>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="file-stats">
+          <div class="stat-block">
+            <span class="stat-label">Size</span>
+            <span class="stat-value">@formatSize(file.size)</span>
+          </div>
+          <div class="stat-block">
+            <span class="stat-label">Chunks</span>
+            <span class="stat-value">@file.chunkCount</span>
+          </div>
+          <div class="stat-block">
+            <span class="stat-label">Chunk Size</span>
+            <span class="stat-value">256 KB</span>
+          </div>
+        </div>
+
+        <div class="file-hash">
+          <span class="hash-label">SHA-256</span>
+          <code class="hash-value">@file.hash</code>
+        </div>
+
+        <div class="file-id">
+          <span class="hash-label">File ID</span>
+          <code class="hash-value">@file.id</code>
+        </div>
+
+        <div class="download-section">
+          <a href="/files/@file.id/download" class="btn btn-primary btn-large">Download File</a>
+        </div>
+      </div>
+    </main>
+
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <h3>File Info</h3>
+        <p>This file is stored in @file.chunkCount chunks of 256KB each.</p>
+        <div class="stat-row">
+          <span class="stat-label">Total Size</span>
+          <span class="stat-value">@formatSize(file.size)</span>
+        </div>
+      </div>
+      <div class="sidebar-footer">Charon v0.1.0</div>
+    </aside>
+  </div>
+}
+
+@formatSize(bytes: Long) = @{
+  if (bytes < 1024) s"$bytes B"
+  else if (bytes < 1024 * 1024) s"${bytes / 1024} KB"
+  else if (bytes < 1024 * 1024 * 1024) s"${bytes / 1024 / 1024} MB"
+  else s"${bytes / 1024 / 1024 / 1024} GB"
+}
+
+@fileIcon(name: String) = @{
+  val ext = name.split('.').lastOption.getOrElse("").toLowerCase
+  ext match {
+    case "pdf" => "PDF"
+    case "zip" | "tar" | "gz" | "7z" | "rar" => "ZIP"
+    case "jpg" | "jpeg" | "png" | "gif" | "webp" => "IMG"
+    case "mp3" | "wav" | "flac" | "ogg" => "AUD"
+    case "mp4" | "mkv" | "avi" | "mov" => "VID"
+    case "txt" | "md" => "TXT"
+    case "js" | "ts" | "py" | "rs" | "go" | "java" | "scala" => "COD"
+    case _ => "FIL"
+  }
+}
